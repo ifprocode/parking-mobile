@@ -1,16 +1,9 @@
-<div style="background-color: #000; height: 78vh; min-height: 430px; position: relative;">
+<div style="background-color: #000; height: 100vh; position: relative;">
     
     <!-- Top Action Bar -->
-    <div class="d-flex justify-content-between align-items-center p-3 position-absolute w-100" style="z-index: 10; top: 0;">
+    <div class="d-flex justify-content-between p-3 position-absolute w-100" style="z-index: 10; top: 0;">
         <a href="<?= base_url('dashboard') ?>" class="text-white text-decoration-none fs-4"><i class="bi bi-x-lg"></i></a>
-        <div class="d-flex align-items-center gap-2">
-            <?php if (!empty($recent_transactions)): ?>
-                <a href="#recent-transactions-section" class="btn btn-sm btn-dark bg-opacity-75 border border-light text-white rounded-pill px-3">
-                    <i class="bi bi-printer-fill me-1"></i> Cetak Ulang (<?= count($recent_transactions) ?>)
-                </a>
-            <?php endif; ?>
-            <a href="#" class="text-white text-decoration-none fs-4"><i class="bi bi-arrow-repeat"></i></a>
-        </div>
+        <a href="#" class="text-white text-decoration-none fs-4"><i class="bi bi-arrow-repeat"></i></a>
     </div>
 
     <!-- Real Camera Viewfinder -->
@@ -18,7 +11,7 @@
         <video id="camera-stream" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
         
         <!-- Grid lines for alignment -->
-        <div style="width: 80%; height: 58%; border: 2px solid rgba(255,255,255,0.5); position: absolute; z-index: 5;">
+        <div style="width: 80%; height: 60%; border: 2px solid rgba(255,255,255,0.5); position: absolute; z-index: 5;">
             <div style="position: absolute; top: 33%; left: 0; right: 0; border-top: 1px solid rgba(255,255,255,0.3);"></div>
             <div style="position: absolute; top: 66%; left: 0; right: 0; border-top: 1px solid rgba(255,255,255,0.3);"></div>
             <div style="position: absolute; top: 0; bottom: 0; left: 33%; border-left: 1px solid rgba(255,255,255,0.3);"></div>
@@ -27,64 +20,13 @@
     </div>
 
     <!-- Capture Area -->
-    <div class="position-absolute w-100 text-center" style="bottom: 18px; z-index: 10;">
-        <button id="capture-btn" class="btn btn-danger rounded-circle mb-2 d-inline-flex justify-content-center align-items-center" style="width: 70px; height: 70px; box-shadow: 0 0 15px rgba(255,0,0,0.5); border: 2px solid white;">
+    <div class="position-absolute w-100 text-center" style="bottom: 30px; z-index: 10;">
+        <button id="capture-btn" class="btn btn-danger rounded-circle mb-3 d-inline-flex justify-content-center align-items-center" style="width: 70px; height: 70px; box-shadow: 0 0 15px rgba(255,0,0,0.5); border: 2px solid white;">
             <i class="bi bi-camera-fill fs-2"></i>
         </button>
         <div class="bg-dark text-white p-2 mx-auto rounded" style="width: 80%; opacity: 0.9;">
-            <div class="fw-bold fs-6">WAKTU: <?= date('H:i:s d M Y') ?></div>
+            <div class="fw-bold fs-5">WAKTU: <?= date('H:i:s d M Y') ?></div>
             <small>Ambil Foto Plat/Kendaraan</small>
-        </div>
-    </div>
-</div>
-
-<!-- Recent Transactions for Logged-in Operator (Reprint if Print Failed) -->
-<div id="recent-transactions-section" class="container mt-3 mb-4">
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
-            <span class="fw-bold small"><i class="bi bi-clock-history me-1 text-primary"></i> Transaksi Terakhir Anda</span>
-            <small class="text-muted">Cetak ulang jika gagal print</small>
-        </div>
-        <div class="list-group list-group-flush">
-            <?php if (empty($recent_transactions)): ?>
-                <div class="list-group-item text-center text-muted small py-3">
-                    Belum ada transaksi terakhir.
-                </div>
-            <?php else: ?>
-                <?php foreach ($recent_transactions as $trx): ?>
-                    <?php
-                        $has_photo = !empty($trx->photo_in) && file_exists(FCPATH . 'foto/' . $trx->photo_in);
-                    ?>
-                    <div class="list-group-item d-flex align-items-center justify-content-between gap-2 py-2">
-                        <div class="d-flex align-items-center gap-2 overflow-hidden">
-                            <?php if ($has_photo): ?>
-                                <img src="<?= base_url('foto/' . $trx->photo_in) ?>" alt="Foto" loading="lazy" class="rounded border flex-shrink-0" style="width: 48px; height: 48px; object-fit: cover;">
-                            <?php else: ?>
-                                <div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted flex-shrink-0" style="width: 48px; height: 48px;">
-                                    <i class="bi bi-car-front"></i>
-                                </div>
-                            <?php endif; ?>
-                            <div class="text-truncate">
-                                <div class="fw-bold small text-truncate">
-                                    Resi: <?= htmlspecialchars($trx->receipt_number) ?>
-                                </div>
-                                <div class="small text-muted text-truncate">
-                                    <?= htmlspecialchars($trx->plate_number) ?>
-                                    <?php if (!empty($trx->vehicle_type)): ?>
-                                        &bull; <span class="badge bg-info text-dark"><?= htmlspecialchars($trx->vehicle_type) ?></span>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="text-muted" style="font-size: 0.75rem;">
-                                    <?= date('H:i:s d M Y', strtotime($trx->time_in)) ?> &bull; Rp <?= number_format($trx->total_fare ? $trx->total_fare : 0, 0, ',', '.') ?>
-                                </div>
-                            </div>
-                        </div>
-                        <button type="button" class="btn btn-sm btn-primary flex-shrink-0 btn-reprint" data-url="<?= base_url('parkingin/print_ticket/' . rawurlencode($trx->receipt_number)) ?>">
-                            <i class="bi bi-printer-fill"></i> Cetak
-                        </button>
-                    </div>
-                <?php endforeach; ?>
-            <?php endif; ?>
         </div>
     </div>
 </div>
@@ -134,21 +76,8 @@
             alert("Browser ini tidak mendukung akses kamera.");
         }
 
-        let isSubmitting = false;
-
         // Capture Button Event
         captureBtn.addEventListener('click', function() {
-            if (isSubmitting) {
-                return;
-            }
-            if (!video.videoWidth || !video.videoHeight) {
-                alert("Kamera belum siap, silakan tunggu sebentar.");
-                return;
-            }
-
-            isSubmitting = true;
-            captureBtn.disabled = true;
-
             // 1. Show Loading Overlay
             loadingOverlay.classList.remove('d-none');
             loadingOverlay.classList.add('d-flex');
@@ -168,25 +97,6 @@
                 
             // 5. Submit the form
             ocrForm.submit();
-        });
-
-        // Reprint Button Event for Recent Transactions
-        document.querySelectorAll('.btn-reprint').forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                const url = this.getAttribute('data-url');
-                if (!url) return;
-
-                let iframe = document.getElementById('print-iframe');
-                if (!iframe) {
-                    iframe = document.createElement('iframe');
-                    iframe.id = 'print-iframe';
-                    iframe.style.display = 'none';
-                    document.body.appendChild(iframe);
-                }
-
-                // Append timestamp so clicking reprint multiple times on the same receipt always reloads
-                iframe.src = url + '?t=' + Date.now();
-            });
         });
     });
 </script>

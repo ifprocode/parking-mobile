@@ -52,7 +52,7 @@ if (isset($CI->db)) {
 
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
   <div class="container">
-    <a class="navbar-brand" href="<?= base_url($this->session->userdata('role') === 'admin' ? 'admin' : 'dashboard') ?>">
+    <a class="navbar-brand" href="<?= base_url('dashboard') ?>">
         <i class="bi bi-car-front-fill me-2 text-warning"></i><?= htmlspecialchars($app_name) ?>
     </a>
     
@@ -71,7 +71,7 @@ if (isset($CI->db)) {
                         <i class="bi bi-gear-fill"></i> Admin
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="adminDropdown">
-                        <li><a class="dropdown-item" href="<?= base_url('admin') ?>"><i class="bi bi-speedometer2 me-2"></i> Dashboard Monitoring</a></li>
+                        <li><a class="dropdown-item" href="<?= base_url('admin') ?>"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
                         <li><a class="dropdown-item" href="<?= base_url('admin/tarif') ?>"><i class="bi bi-cash-coin me-2"></i> Master Tarif</a></li>
                         <li><a class="dropdown-item" href="<?= base_url('admin/vehicles') ?>"><i class="bi bi-car-front me-2"></i> List Kendaraan</a></li>
                         <li><hr class="dropdown-divider"></li>

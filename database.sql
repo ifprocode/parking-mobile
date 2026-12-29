@@ -29,13 +29,6 @@ BEGIN
 END
 GO
 
--- Add is_active column to existing table if it does not exist (1 = active, 0 = inactive)
-IF COL_LENGTH('users', 'is_active') IS NULL
-BEGIN
-    ALTER TABLE users ADD is_active INT NOT NULL DEFAULT 1;
-END
-GO
-
 -- Insert default admin user (password is md5 of 'admin' -> '21232f297a57a5a743894a0e4a801fc3')
 IF NOT EXISTS (SELECT * FROM users WHERE email = 'admin@ifpro.id')
 BEGIN

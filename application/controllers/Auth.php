@@ -16,7 +16,7 @@ class Auth extends CI_Controller {
     {
         // Redirect if already logged in
         if($this->session->userdata('logged_in')) {
-            redirect($this->session->userdata('role') === 'admin' ? 'admin' : 'dashboard');
+            redirect('dashboard');
         }
         $this->login();
     }
@@ -30,12 +30,6 @@ class Auth extends CI_Controller {
             $user = $this->Auth_model->check_login($email, $password);
 
             if ($user) {
-                if (isset($user->is_active) && (int) $user->is_active === 0) {
-                    $this->session->set_flashdata('error', 'Akun Anda telah dinonaktifkan. Silakan hubungi Admin.');
-                    redirect('auth/login');
-                    return;
-                }
-
                 $session_data = array(
                     'id' => $user->id,
                     'name' => $user->name,
@@ -55,7 +49,7 @@ class Auth extends CI_Controller {
                     $this->input->set_cookie($cookie);
                 }
 
-                redirect($session_data['role'] === 'admin' ? 'admin' : 'dashboard');
+                redirect('dashboard');
             } else {
                 $this->session->set_flashdata('error', 'Invalid Email or Password');
                 redirect('auth/login');
@@ -71,13 +65,6 @@ class Auth extends CI_Controller {
                     $this->db->where('id', $user_id);
                     $user = $this->db->get('users')->row();
                     if ($user && md5($user->email . 'SECRET_SALT') === $token) {
-                        if (isset($user->is_active) && (int) $user->is_active === 0) {
-                            delete_cookie('remember_me');
-                            $this->session->set_flashdata('error', 'Akun Anda telah dinonaktifkan. Silakan hubungi Admin.');
-                            redirect('auth/login');
-                            return;
-                        }
-
                         $session_data = array(
                             'id' => $user->id,
                             'name' => $user->name,
@@ -87,7 +74,7 @@ class Auth extends CI_Controller {
                             'logged_in' => TRUE
                         );
                         $this->session->set_userdata($session_data);
-                        redirect($session_data['role'] === 'admin' ? 'admin' : 'dashboard');
+                        redirect('dashboard');
                     }
                 }
             }

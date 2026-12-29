@@ -1,4 +1,4 @@
-<div class="container mt-3" style="max-width: 720px;">
+<div class="container mt-3">
     
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h5 class="fw-bold mb-0">Manajemen User</h5>
@@ -14,17 +14,10 @@
         </div>
     <?php endif; ?>
 
-    <?php if($this->session->flashdata('error')): ?>
-        <div class="alert alert-danger alert-dismissible fade show text-center" role="alert" style="font-size: 0.9rem;">
-            <?= $this->session->flashdata('error') ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
-    <?php endif; ?>
-
     <div class="card">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle mb-0" style="font-size: 0.85rem;">
+                <table class="table table-striped table-hover mb-0" style="font-size: 0.85rem;">
                     <thead class="table-dark">
                         <tr>
                             <th>No</th>
@@ -32,35 +25,21 @@
                             <th>Email</th>
                             <th>Role</th>
                             <th>Gate</th>
-                            <th>Status</th>
                             <th class="text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php $no=1; foreach($users as $u): ?>
-                        <?php $is_active = !isset($u->is_active) || (int)$u->is_active === 1; ?>
-                        <tr class="<?= $is_active ? '' : 'table-secondary text-muted' ?>">
+                        <tr>
                             <td><?= $no++ ?></td>
-                            <td class="fw-bold"><?= htmlspecialchars($u->name) ?></td>
-                            <td><?= htmlspecialchars($u->email) ?></td>
-                            <td><span class="badge <?= $u->role == 'admin' ? 'bg-danger' : 'bg-primary' ?>"><?= strtoupper(htmlspecialchars($u->role)) ?></span></td>
-                            <td><?= isset($u->gate) && !empty($u->gate) ? htmlspecialchars($u->gate) : '-' ?></td>
-                            <td>
-                                <?php if($is_active): ?>
-                                    <span class="badge bg-success">Aktif</span>
-                                <?php else: ?>
-                                    <span class="badge bg-secondary">Nonaktif</span>
-                                <?php endif; ?>
-                            </td>
-                            <td class="text-center text-nowrap">
-                                <button class="btn btn-sm btn-outline-primary" title="Edit" onclick="editUser(<?= (int)$u->id ?>, <?= htmlspecialchars(json_encode($u->name), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($u->email), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode($u->role), ENT_QUOTES) ?>, <?= htmlspecialchars(json_encode(isset($u->gate) ? $u->gate : ''), ENT_QUOTES) ?>, <?= $is_active ? 1 : 0 ?>)"><i class="bi bi-pencil"></i></button>
+                            <td class="fw-bold"><?= $u->name ?></td>
+                            <td><?= $u->email ?></td>
+                            <td><span class="badge <?= $u->role == 'admin' ? 'bg-danger' : 'bg-primary' ?>"><?= strtoupper($u->role) ?></span></td>
+                            <td><?= isset($u->gate) && !empty($u->gate) ? $u->gate : '-' ?></td>
+                            <td class="text-center">
+                                <button class="btn btn-sm btn-outline-primary" onclick="editUser(<?= $u->id ?>, '<?= $u->name ?>', '<?= $u->email ?>', '<?= $u->role ?>', '<?= isset($u->gate) ? $u->gate : '' ?>')"><i class="bi bi-pencil"></i></button>
                                 <?php if($u->id != $this->session->userdata('id')): ?>
-                                    <?php if($is_active): ?>
-                                        <a href="<?= base_url('admin/toggle_user_status/'.$u->id) ?>" class="btn btn-sm btn-outline-warning" title="Nonaktifkan User" onclick="return confirm('Yakin ingin menonaktifkan user ini? User tidak akan bisa login.')"><i class="bi bi-person-slash"></i></a>
-                                    <?php else: ?>
-                                        <a href="<?= base_url('admin/toggle_user_status/'.$u->id) ?>" class="btn btn-sm btn-outline-success" title="Aktifkan User" onclick="return confirm('Yakin ingin mengaktifkan kembali user ini?')"><i class="bi bi-person-check"></i></a>
-                                    <?php endif; ?>
-                                    <a href="<?= base_url('admin/delete_user/'.$u->id) ?>" class="btn btn-sm btn-outline-danger" title="Hapus User" onclick="return confirm('Yakin hapus user ini?')"><i class="bi bi-trash"></i></a>
+                                <a href="<?= base_url('admin/delete_user/'.$u->id) ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Yakin hapus user ini?')"><i class="bi bi-trash"></i></a>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -115,14 +94,6 @@
                     <option value="Motor">Motor</option>
                 </select>
             </div>
-
-            <div class="mb-3">
-                <label class="form-label">Status</label>
-                <select class="form-select" name="is_active" id="is_active">
-                    <option value="1">Aktif</option>
-                    <option value="0">Nonaktif</option>
-                </select>
-            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
@@ -134,8 +105,6 @@
 </div>
 
 <script>
-const currentLoggedInUserId = <?= (int) $this->session->userdata('id') ?>;
-
 function resetForm() {
     document.getElementById('user_id').value = '';
     document.getElementById('name').value = '';
@@ -143,19 +112,15 @@ function resetForm() {
     document.getElementById('password').value = '';
     document.getElementById('role').value = 'operator';
     document.getElementById('gate').value = '';
-    document.getElementById('is_active').value = '1';
-    document.getElementById('is_active').disabled = false;
 }
 
-function editUser(id, name, email, role, gate, isActive) {
+function editUser(id, name, email, role, gate) {
     document.getElementById('user_id').value = id;
     document.getElementById('name').value = name;
     document.getElementById('email').value = email;
     document.getElementById('password').value = '';
     document.getElementById('role').value = role;
     document.getElementById('gate').value = gate;
-    document.getElementById('is_active').value = String(isActive);
-    document.getElementById('is_active').disabled = (id === currentLoggedInUserId);
     
     var userModal = new bootstrap.Modal(document.getElementById('userModal'));
     userModal.show();
